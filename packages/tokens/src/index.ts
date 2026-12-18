@@ -269,7 +269,7 @@ export const themes = {
     heroSoftGradient: gradients.heroSoft,
     screenGradient: gradients.screenDark,
     sheetGradient: gradients.sheetDark,
-    tabBarBg: "rgba(11, 10, 9, 0.55)",
+    tabBarBg: "rgba(11, 10, 9, 0.95)",
     scrim: "rgba(11, 10, 9, 0.66)",
     bloom: 1,
     overlay: "rgba(11, 10, 9, 0.72)",
