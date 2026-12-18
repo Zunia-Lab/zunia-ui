@@ -262,7 +262,7 @@
     rgba(22, 19, 17, 0.97),
     rgba(11, 10, 9, 0.99)
   );
-  --z-tab-bar-bg: rgba(11, 10, 9, 0.55);
+  --z-tab-bar-bg: rgba(11, 10, 9, 0.95);
   --z-scrim: rgba(11, 10, 9, 0.66);
   --z-danger: #e85a4a;
   --z-danger-fg: #f5c4bc;
