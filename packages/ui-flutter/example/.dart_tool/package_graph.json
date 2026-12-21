@@ -25,6 +25,7 @@
       "version": "0.1.0",
       "dependencies": [
         "flutter",
+        "path_parsing",
         "zunia_tokens"
       ]
     },
@@ -41,13 +42,21 @@
       ]
     },
     {
-      "name": "vector_math",
-      "version": "2.2.0",
-      "dependencies": []
+      "name": "path_parsing",
+      "version": "1.1.0",
+      "dependencies": [
+        "meta",
+        "vector_math"
+      ]
     },
     {
       "name": "sky_engine",
       "version": "0.0.0",
+      "dependencies": []
+    },
+    {
+      "name": "vector_math",
+      "version": "2.2.0",
       "dependencies": []
     },
     {

@@ -57,6 +57,7 @@ and two empty circles side by side is how a user picks the wrong chain.
 | ValidatorRow | ValidatorRow | — |
 | ValidatorLogo | ValidatorLogo | ZuniaValidatorAvatar |
 | ActivityRow | ActivityRow | ZuniaActivityRow |
+| ActivityIcon | ActivityIcon | ZuniaActivityIcon |
 | NotificationRow | NotificationRow | — |
 | WalletChip | WalletChip | ZuniaWalletChip |
 | WalletOrb | WalletOrb | ZuniaWalletAvatar |
@@ -113,17 +114,25 @@ Flutter-only, with no React counterpart today: `ZuniaQuickAction` (home tile),
 
 Every platform uses the same kind → icon + colour map (`activityPresentation` / `zuniaActivityPresentation`):
 
-| Kind | Icon | Tone |
+| Kind | Icon (Phosphor, bold) | Tone |
 |------|------|------|
-| `sent` | ↑ | danger (coral) |
-| `received` | ↓ | success (green) |
-| `ibc` | ⇄ | info (blue) |
-| `swap` | ⇅ | accent |
-| `staking` | ◆ | info |
-| `claim` | ✦ | success |
-| `governance` | ✓ | info |
-| `other` | · | muted |
-| failed overlay | ✕ | danger |
+| `sent` | arrow-up-right | danger (coral) |
+| `received` | arrow-down-left | success (green) |
+| `ibc` | arrows-left-right | info (blue) |
+| `swap` | arrows-down-up | accent |
+| `staking` | piggy-bank | info |
+| `claim` | gift | success |
+| `governance` | check-square-offset | info |
+| `contract` | file-code | accent |
+| `other` | dots-three | muted |
+| failed overlay | x-circle | danger |
+
+The badges draw real icons, not text characters: `ActivityIcon` (React) and
+`ZuniaActivityIcon` (Flutter) render the same Phosphor bold paths, vendored in
+`src/wallet/activity-icons.tsx` and `lib/src/wallet/activity_icons.dart` (MIT,
+phosphor-icons/core at 2b75f3ad12b4). A message the kind does not cover (IBC
+client updates, timeouts, grants, locks, token admin) gets its own icon from
+`messageActivityGlyph` / `zuniaMessageActivityGlyph`.
 
 Pass `kind` into `ActivityRow` / `ZuniaActivityRow`. Indexer-only rows can use `inferActivityKind(summary)`.
 
@@ -347,4 +356,7 @@ ZuniaPacketStatusPresentation
 ZuniaPacketFundsSummary
 ZuniaSlippageCheck
 ZuniaToneStyle
+ZuniaActivityIcon
+ZuniaActivityPresentation
+ZuniaMessageGlyph
 ```

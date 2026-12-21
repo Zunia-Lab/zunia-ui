@@ -4,6 +4,7 @@ import '../theme/zunia_semantics_ext.dart';
 import 'verified_badge.dart';
 import '../theme/zunia_theme.dart';
 import 'activity.dart';
+import 'activity_icons.dart';
 
 String truncateAddress(String address, {int left = 8, int right = 4}) {
   if (address.length <= left + right + 1) return address;
@@ -221,14 +222,10 @@ class ZuniaActivityRow extends StatelessWidget {
               border: Border.all(color: presentation.border),
               color: presentation.bg,
             ),
-            child: Text(
-              presentation.icon,
-              style: TextStyle(
-                color: presentation.fg,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                height: 1,
-              ),
+            child: ZuniaActivityIcon(
+              presentation.iconName,
+              size: 16,
+              color: presentation.fg,
             ),
           ),
           const SizedBox(width: 12),

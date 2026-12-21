@@ -1,8 +1,10 @@
 /**
- * Shared activity presentation: one kind → icon glyph, color tone, and amount
- * sign colour. Used by the extension, dashboard, and any React surface that
- * renders wallet history.
+ * Shared activity presentation: one kind → icon, color tone, and amount sign
+ * colour. Used by the extension, dashboard, and any React surface that renders
+ * wallet history. The icons are drawn by `ActivityIcon` (./activity-icons).
  */
+
+import type { ActivityIconName } from "./activity-icons";
 
 export type ActivityKind =
   | "sent"
@@ -12,6 +14,8 @@ export type ActivityKind =
   | "staking"
   | "claim"
   | "governance"
+  /** A smart contract: a call, a payout from one, code uploaded or upgraded. */
+  | "contract"
   | "other";
 
 export type ActivityTone =
@@ -29,7 +33,12 @@ export interface ActivityPresentation {
   kind: ActivityKind;
   /** Short label for filters / legends. */
   label: string;
-  /** Compact glyph used inside the circular badge. */
+  /** The icon inside the circular badge, drawn by `ActivityIcon`. */
+  iconName: ActivityIconName;
+  /**
+   * @deprecated A text character from before the badges drew icons. Draw
+   * `iconName` with `ActivityIcon` instead.
+   */
   icon: string;
   tone: ActivityTone;
   /** Tailwind-friendly CSS variable for the glyph / amount. */
@@ -40,9 +49,17 @@ export interface ActivityPresentation {
   border: string;
 }
 
+const ACCENT = {
+  tone: "swap",
+  fg: "var(--z-accent)",
+  bg: "color-mix(in srgb, var(--z-accent) 18%, transparent)",
+  border: "color-mix(in srgb, var(--z-accent) 45%, transparent)",
+} as const;
+
 const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   sent: {
     label: "Send",
+    iconName: "arrowUpRight",
     icon: "↑",
     tone: "send",
     fg: "var(--z-danger)",
@@ -51,6 +68,7 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   },
   received: {
     label: "Receive",
+    iconName: "arrowDownLeft",
     icon: "↓",
     tone: "receive",
     fg: "var(--z-success)",
@@ -59,6 +77,7 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   },
   ibc: {
     label: "IBC",
+    iconName: "arrowsLeftRight",
     icon: "⇄",
     tone: "ibc",
     fg: "var(--z-info)",
@@ -67,14 +86,13 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   },
   swap: {
     label: "Swap",
+    iconName: "arrowsDownUp",
     icon: "⇅",
-    tone: "swap",
-    fg: "var(--z-accent)",
-    bg: "color-mix(in srgb, var(--z-accent) 18%, transparent)",
-    border: "color-mix(in srgb, var(--z-accent) 45%, transparent)",
+    ...ACCENT,
   },
   staking: {
     label: "Stake",
+    iconName: "piggyBank",
     icon: "◆",
     tone: "stake",
     fg: "var(--z-info)",
@@ -83,6 +101,7 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   },
   claim: {
     label: "Claim",
+    iconName: "gift",
     icon: "✦",
     tone: "claim",
     fg: "var(--z-success)",
@@ -91,14 +110,24 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
   },
   governance: {
     label: "Vote",
+    iconName: "checkSquareOffset",
     icon: "✓",
     tone: "vote",
     fg: "var(--z-info)",
     bg: "var(--z-info-fill, color-mix(in srgb, var(--z-info) 16%, transparent))",
     border: "color-mix(in srgb, var(--z-info) 40%, transparent)",
   },
+  // A contract shares the swap's accent: both are dApp activity. The icon
+  // tells them apart.
+  contract: {
+    label: "Contract",
+    iconName: "fileCode",
+    icon: "{}",
+    ...ACCENT,
+  },
   other: {
     label: "Other",
+    iconName: "dotsThree",
     icon: "·",
     tone: "muted",
     fg: "var(--z-fg-muted)",
@@ -109,6 +138,7 @@ const TABLE: Record<ActivityKind, Omit<ActivityPresentation, "kind">> = {
 
 const FAILED: Omit<ActivityPresentation, "kind"> = {
   label: "Failed",
+  iconName: "xCircle",
   icon: "✕",
   tone: "danger",
   fg: "var(--z-danger)",
@@ -135,6 +165,7 @@ export function inferActivityKind(summary: string): ActivityKind {
   if (/fail|revert|error/.test(hay)) return "other";
   if (/swap|trade|pool/.test(hay)) return "swap";
   if (/ibc|channel-/.test(hay)) return "ibc";
+  if (/contract|wasm/.test(hay)) return "contract";
   if (/claim|reward/.test(hay)) return "claim";
   if (/vote|proposal|govern/.test(hay)) return "governance";
   if (/undelegat|unbond/.test(hay)) return "staking";
@@ -144,7 +175,11 @@ export function inferActivityKind(summary: string): ActivityKind {
   return "other";
 }
 
-/** Amount colour: inbound success green, outbound muted, failed danger. */
+/**
+ * Amount colour: inbound success green, outbound muted, failed danger. A
+ * contract row is either: a payout from the contract (green) or what the
+ * account sent into it (signed `-`).
+ */
 export function activityAmountClass(
   kind: ActivityKind | string | undefined,
   success = true,
@@ -155,6 +190,7 @@ export function activityAmountClass(
   const negative = amount.trim().startsWith("-");
   const key = (kind && kind in TABLE ? kind : "other") as ActivityKind;
   if (key === "received" || key === "claim") return "text-[var(--z-success)]";
+  if (key === "contract") return negative ? "text-fg" : "text-[var(--z-success)]";
   if (key === "sent" || key === "ibc" || negative) return "text-fg";
   if (key === "swap") return "text-[var(--z-accent)]";
   return "text-fg";
@@ -163,19 +199,22 @@ export function activityAmountClass(
 export const ACTIVITY_KINDS = Object.keys(TABLE) as ActivityKind[];
 
 /**
- * Glyph for a Cosmos message the coarse activity kind does not already draw.
+ * Icon for a Cosmos message the coarse activity kind does not already draw.
  *
  * Send, receive, swap, stake, claim, and vote keep the kind icon. Everything
  * else, including a type this wallet has never described, gets a mark so the
  * row is not an empty circle.
  */
 export interface MessageGlyph {
+  iconName: ActivityIconName;
+  /** @deprecated The text character from before icons; draw `iconName`. */
   icon: string;
   tone: ActivityTone;
   label: string;
 }
 
 const UNSUPPORTED_MESSAGE: MessageGlyph = {
+  iconName: "dotsThree",
   icon: "✳",
   tone: "muted",
   label: "Message",
@@ -194,8 +233,8 @@ const KIND_GLYPH = new Set([
   "MsgVoteWeighted",
 ]);
 
-function glyph(icon: string, tone: ActivityTone, label: string): MessageGlyph {
-  return { icon, tone, label };
+function glyph(iconName: ActivityIconName, icon: string, tone: ActivityTone, label: string): MessageGlyph {
+  return { iconName, icon, tone, label };
 }
 
 /**
@@ -210,21 +249,23 @@ export function messageActivityGlyph(typeName: string | undefined): MessageGlyph
   if (KIND_GLYPH.has(name)) return null;
   if (/Swap|JoinPool|ExitPool|JoinSwap|ExitSwap/.test(name)) return null;
 
-  if (/Client/.test(name)) return glyph("↻", "ibc", "Client");
-  if (/Timeout/.test(name)) return glyph("⏱", "ibc", "Timeout");
-  if (/Acknowledgement/.test(name)) return glyph("↩", "ibc", "Ack");
-  if (/Connection|Channel|Packet/.test(name)) return glyph("⇄", "ibc", "IBC");
-  if (/Contract|StoreCode|Migrate|Wasm/.test(name)) return glyph("λ", "swap", "Contract");
+  if (/Client/.test(name)) return glyph("arrowsClockwise", "↻", "ibc", "Client");
+  if (/Timeout/.test(name)) return glyph("timer", "⏱", "ibc", "Timeout");
+  if (/Acknowledgement/.test(name)) return glyph("arrowUUpLeft", "↩", "ibc", "Ack");
+  if (/Connection|Channel|Packet/.test(name)) return glyph("arrowsLeftRight", "⇄", "ibc", "IBC");
+  if (/Contract|StoreCode|Migrate|Wasm|EthereumTx/.test(name)) {
+    return glyph("fileCode", "λ", "swap", "Contract");
+  }
   if (/Grant|Revoke|Allowance|Authz/.test(name) || name === "MsgExec") {
-    return glyph("⚑", "muted", "Auth");
+    return glyph("key", "⚑", "muted", "Auth");
   }
-  if (/Proposal|Deposit/.test(name)) return glyph("✓", "vote", "Gov");
-  if (/Validator|Unjail|Unbonding|Redelegate/.test(name)) return glyph("◆", "stake", "Stake");
+  if (/Proposal|Deposit/.test(name)) return glyph("checkSquareOffset", "✓", "vote", "Gov");
+  if (/Validator|Unjail|Unbonding|Redelegate/.test(name)) return glyph("piggyBank", "◆", "stake", "Stake");
   if (/Reward|Commission|CommunityPool|WithdrawAddress/.test(name)) {
-    return glyph("✦", "claim", "Claim");
+    return glyph("gift", "✦", "claim", "Claim");
   }
-  if (/Lock|Unlock|Superfluid/.test(name)) return glyph("◆", "stake", "Lock");
-  if (/Mint|Burn|Denom/.test(name)) return glyph("✳", "muted", "Token");
+  if (/Lock|Unlock|Superfluid/.test(name)) return glyph("lockSimple", "◆", "stake", "Lock");
+  if (/Mint|Burn|Denom/.test(name)) return glyph("coin", "✳", "muted", "Token");
   if (name.startsWith("Msg")) return UNSUPPORTED_MESSAGE;
   return null;
 }

@@ -99,6 +99,11 @@ const required = [
   "ZuniaPacketFundsSummary",
   "ZuniaSlippageCheck",
   "ZuniaToneStyle",
+
+  // Wallet history: the badge icon, and the records a client reads to draw it.
+  "ZuniaActivityIcon",
+  "ZuniaActivityPresentation",
+  "ZuniaMessageGlyph",
 ];
 
 function walk(dir: string): string[] {
