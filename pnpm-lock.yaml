@@ -43,8 +43,8 @@ importers:
         version: 19.2.8(react@19.2.8)
     devDependencies:
       '@storybook/addon-a11y':
-        specifier: ^10.6.0
-        version: 10.6.11(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))
+        specifier: ^11.0.7
+        version: 11.0.7(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))
       '@storybook/react':
         specifier: ^10.6.0
         version: 10.6.11(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))(typescript@6.0.3)
@@ -2007,10 +2007,10 @@ packages:
   '@sinclair/typebox@0.27.12':
     resolution: {integrity: sha512-hhyNJ+nbR6ZR7pToHvllEFun9TL0sbL+tk/ON75lo+Xas054uez98qRbsuNt7MBCyZKK4+8Yli/OAGZhmfBZ/g==}
 
-  '@storybook/addon-a11y@10.6.11':
-    resolution: {integrity: sha512-DhuN14qaGj5Q68LiS25wwqK6HpXf5Ffe4rwJGrgPRFDEnFkI+mUTVYeY61W/OiEDz3UH8n264BZdW1VGAZu/2w==}
+  '@storybook/addon-a11y@11.0.7':
+    resolution: {integrity: sha512-jIkuC/nZZA5CvjLA690KO9ynRaUO8nfb5ci8Ph/nPchPTw4grRTrO4tFieB16P/lbwL1WFLwPwxsdZgeFkJx7w==}
     peerDependencies:
-      storybook: ^10.6.11
+      storybook: ^11.0.7
 
   '@storybook/builder-vite@10.6.11':
     resolution: {integrity: sha512-gwhR+iz3QZ8l/Bu6Ehyv6DrIbFMfJqMhyzjKulX0nY/xaM+sVEVmMCMtuODLtKmbLQ7A/Wd/qzeaIphdiOG8SQ==}
@@ -2366,8 +2366,8 @@ packages:
     resolution: {integrity: sha512-FvWoWYfSCM6kRxCSH+MGLHIKKGRL6A6AW7Zek2O32REPQRdg131428uRTKMBYAeRd3XXAaHDS60Wpri7CdKDrA==}
     engines: {node: '>=4'}
 
-  axe-core@4.13.0:
-    resolution: {integrity: sha512-UzGt8zg7Ny8djbYMhxl2zuEevVa7r2gJjYY5Lwr1xM7+XU2nd6CkIWFTVcCIbAP63vSz71NaVyyuSk9lHKcy0A==}
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
 
   babel-plugin-syntax-hermes-parser@0.36.1:
@@ -5602,10 +5602,9 @@ snapshots:
 
   '@sinclair/typebox@0.27.12': {}
 
-  '@storybook/addon-a11y@10.6.11(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))':
+  '@storybook/addon-a11y@11.0.7(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))':
     dependencies:
-      '@storybook/global': 5.0.0
-      axe-core: 4.13.0
+      axe-core: 4.14.1
       storybook: 10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8)
 
   '@storybook/builder-vite@10.6.11(storybook@10.6.11(@types/react@19.2.18)(prettier@2.8.8)(react@19.2.8))(vite@8.4.4(@types/node@26.4.1)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.13))':
@@ -5929,7 +5928,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  axe-core@4.13.0: {}
+  axe-core@4.14.1: {}
 
   babel-plugin-syntax-hermes-parser@0.36.1:
     dependencies:
