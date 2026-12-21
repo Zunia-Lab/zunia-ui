@@ -139,6 +139,8 @@ export type {
   ActivityTone,
   MessageGlyph,
 } from "./wallet/activity";
+export { ACTIVITY_ICON_NAMES, ACTIVITY_ICON_PATHS, ActivityIcon } from "./wallet/activity-icons";
+export type { ActivityIconName } from "./wallet/activity-icons";
 export {
   MnemonicGrid,
   SeedVerifier,

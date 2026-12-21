@@ -8,6 +8,7 @@ import {
   activityPresentation,
   type ActivityKind,
 } from "./activity";
+import { ActivityIcon } from "./activity-icons";
 import { ValidatorLogo } from "./ValidatorLogo";
 import type { ValidatorLogoInput } from "./validatorLogoResolve";
 
@@ -367,8 +368,9 @@ export function ActivityRow({
   subtitle: string;
   amount?: string;
   status?: "confirmed" | "pending" | "failed";
-  /** Structured history kind drives badge colour + default glyph. */
+  /** Structured history kind drives badge colour + default icon. */
   kind?: ActivityKind | string;
+  /** Replaces the kind's icon inside the badge. */
   icon?: ReactNode;
   className?: string;
 }) {
@@ -379,7 +381,7 @@ export function ActivityRow({
   return (
     <div className={cn("flex items-center gap-3 px-4 py-3", className)}>
       <span
-        className="flex size-8 shrink-0 items-center justify-center rounded-full border text-[15px] font-semibold leading-none"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border leading-none"
         style={{
           color: presentation.fg,
           background: presentation.bg,
@@ -387,7 +389,7 @@ export function ActivityRow({
         }}
         aria-hidden
       >
-        {icon ?? presentation.icon}
+        {icon ?? <ActivityIcon name={presentation.iconName} size={16} />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[length:var(--z-type-row)] font-medium text-fg">{title}</span>

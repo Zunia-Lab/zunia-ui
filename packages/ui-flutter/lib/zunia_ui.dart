@@ -15,6 +15,7 @@ export 'src/wallet/chain_badge.dart';
 export 'src/wallet/display.dart';
 export 'src/wallet/fee_summary.dart';
 export 'src/wallet/activity.dart';
+export 'src/wallet/activity_icons.dart';
 export 'src/wallet/flows.dart';
 export 'src/wallet/onboarding.dart';
 export 'src/wallet/validator_avatar.dart';

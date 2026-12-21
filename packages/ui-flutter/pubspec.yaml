@@ -12,6 +12,8 @@ dependencies:
     sdk: flutter
   zunia_tokens:
     path: ../tokens-flutter
+  # Parses the vendored SVG paths of the history icons (activity_icons.dart).
+  path_parsing: ^1.1.0
 
 dev_dependencies:
   flutter_test:
