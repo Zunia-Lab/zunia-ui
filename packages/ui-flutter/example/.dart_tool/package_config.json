@@ -32,6 +32,12 @@
       "languageVersion": "3.5"
     },
     {
+      "name": "path_parsing",
+      "rootUri": "file:///Users/bdan/.pub-cache/hosted/pub.dev/path_parsing-1.1.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.3"
+    },
+    {
       "name": "sky_engine",
       "rootUri": "file:///opt/homebrew/share/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",

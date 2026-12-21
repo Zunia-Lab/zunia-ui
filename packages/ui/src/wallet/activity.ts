@@ -254,7 +254,7 @@ export function messageActivityGlyph(typeName: string | undefined): MessageGlyph
   if (/Acknowledgement/.test(name)) return glyph("arrowUUpLeft", "↩", "ibc", "Ack");
   if (/Connection|Channel|Packet/.test(name)) return glyph("arrowsLeftRight", "⇄", "ibc", "IBC");
   if (/Contract|StoreCode|Migrate|Wasm|EthereumTx/.test(name)) {
-    return glyph("fileCode", "{}", "swap", "Contract");
+    return glyph("fileCode", "λ", "swap", "Contract");
   }
   if (/Grant|Revoke|Allowance|Authz/.test(name) || name === "MsgExec") {
     return glyph("key", "⚑", "muted", "Auth");
