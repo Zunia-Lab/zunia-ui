@@ -10,7 +10,8 @@ Widget _host(Widget child) => MaterialApp(
 void main() {
   test('every icon has a path that parses inside the 256 grid', () {
     for (final name in ZuniaActivityIconName.values) {
-      expect(zuniaActivityIconPaths[name], isNotNull, reason: '$name has no path');
+      expect(zuniaActivityIconPaths[name], isNotNull,
+          reason: '$name has no path');
       final bounds = zuniaActivityIconPath(name).getBounds();
       expect(bounds.isEmpty, isFalse, reason: '$name parsed to nothing');
       // Arcs become cubics, so an edge drawn at 256 may land a hair past it.
@@ -58,6 +59,37 @@ void main() {
     expect(find.byType(ZuniaActivityIcon), findsOneWidget);
     expect(find.text('{}'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('money in reads green, money out the foreground colour',
+      (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(_host(Builder(builder: (c) {
+      context = c;
+      return const SizedBox();
+    })));
+    final s = ZuniaSemanticsExt.of(context);
+    Color colour(ZuniaActivityKind kind, String? amount,
+            {bool success = true}) =>
+        zuniaActivityAmountColor(context,
+            kind: kind, amount: amount, success: success);
+    // What a swap, a liquidity withdrawal or a contract paid out is income.
+    expect(colour(ZuniaActivityKind.swap, '+48.989 USDC.inj'), s.success);
+    expect(colour(ZuniaActivityKind.swap, '1.169M SAF'), s.success);
+    expect(colour(ZuniaActivityKind.contract, '+12 USDC'), s.success);
+    expect(colour(ZuniaActivityKind.ibc, '+141.3k SAF'), s.success);
+    expect(colour(ZuniaActivityKind.received, '+5 ATOM'), s.success);
+    expect(colour(ZuniaActivityKind.claim, '+6.5k SAF'), s.success);
+    // What left the account never reads as a gain, nor as a loss.
+    expect(colour(ZuniaActivityKind.swap, '-49.75 ATOM'), s.fg);
+    expect(colour(ZuniaActivityKind.contract, '-5 USDC'), s.fg);
+    expect(colour(ZuniaActivityKind.ibc, '-141.3k SAF'), s.fg);
+    expect(colour(ZuniaActivityKind.sent, '-10 USDC'), s.fg);
+    // Staking moves nothing in; a row without an amount is plain.
+    expect(colour(ZuniaActivityKind.staking, '2M SAF'), s.fg);
+    expect(colour(ZuniaActivityKind.swap, null), s.fg);
+    expect(colour(ZuniaActivityKind.received, '+5 ATOM', success: false),
+        s.danger);
   });
 
   test('message icons follow the React messageActivityGlyph', () {

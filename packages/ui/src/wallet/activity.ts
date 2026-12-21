@@ -176,9 +176,12 @@ export function inferActivityKind(summary: string): ActivityKind {
 }
 
 /**
- * Amount colour: inbound success green, outbound muted, failed danger. A
- * contract row is either: a payout from the contract (green) or what the
- * account sent into it (signed `-`).
+ * Amount colour: money in is green, money out is the foreground colour, a
+ * failed transaction is danger. What reaches the account reads green whatever
+ * brought it there: a transfer, an IBC receipt, a claim, a contract payout,
+ * what a swap or a liquidity withdrawal paid out. Anything signed `-` left the
+ * account. A row whose kind moves nothing to the account (staking, votes,
+ * other) stays in the foreground colour, as does an unsigned staking amount.
  */
 export function activityAmountClass(
   kind: ActivityKind | string | undefined,
@@ -187,14 +190,13 @@ export function activityAmountClass(
 ): string {
   if (!success) return "text-[var(--z-danger)]";
   if (!amount) return "text-fg";
-  const negative = amount.trim().startsWith("-");
+  if (amount.trim().startsWith("-")) return "text-fg";
   const key = (kind && kind in TABLE ? kind : "other") as ActivityKind;
-  if (key === "received" || key === "claim") return "text-[var(--z-success)]";
-  if (key === "contract") return negative ? "text-fg" : "text-[var(--z-success)]";
-  if (key === "sent" || key === "ibc" || negative) return "text-fg";
-  if (key === "swap") return "text-[var(--z-accent)]";
-  return "text-fg";
+  return INBOUND_KINDS.has(key) ? "text-[var(--z-success)]" : "text-fg";
 }
+
+/** Kinds whose unsigned or `+` amount is what reached the account. */
+const INBOUND_KINDS: ReadonlySet<ActivityKind> = new Set(["received", "ibc", "claim", "contract", "swap"]);
 
 export const ACTIVITY_KINDS = Object.keys(TABLE) as ActivityKind[];
 

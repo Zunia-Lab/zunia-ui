@@ -162,9 +162,12 @@ ZuniaActivityPresentation zuniaActivityPresentation(
   }
 }
 
-/// Amount colour: inbound and claims green, swaps accent, outbound foreground.
-/// A contract row is either a payout from the contract (green) or what the
-/// account sent into it (signed `-`, foreground).
+/// Amount colour: money in is green, money out is the foreground colour, a
+/// failed transaction is danger. What reaches the account reads green whatever
+/// brought it there: a transfer, an IBC receipt, a claim, a contract payout,
+/// what a swap or a liquidity withdrawal paid out. Anything signed `-` left
+/// the account. A row whose kind moves nothing to the account (staking, votes,
+/// other) stays in the foreground colour.
 Color zuniaActivityAmountColor(
   BuildContext context, {
   ZuniaActivityKind? kind,
@@ -174,18 +177,20 @@ Color zuniaActivityAmountColor(
 }) {
   final s = ZuniaSemanticsExt.of(context);
   if (!success) return s.danger;
+  if (amount == null || amount.trim().isEmpty) return s.fg;
+  if (amount.trim().startsWith('-')) return s.fg;
   final resolved = kind ?? _parseKind(kindName);
-  final negative = amount != null && amount.trim().startsWith('-');
-  if (resolved == ZuniaActivityKind.received ||
-      resolved == ZuniaActivityKind.claim) {
-    return s.success;
-  }
-  if (resolved == ZuniaActivityKind.contract) {
-    return negative ? s.fg : s.success;
-  }
-  if (resolved == ZuniaActivityKind.swap) return s.accent;
-  return s.fg;
+  return _inboundKinds.contains(resolved) ? s.success : s.fg;
 }
+
+/// Kinds whose unsigned or `+` amount is what reached the account.
+const Set<ZuniaActivityKind> _inboundKinds = {
+  ZuniaActivityKind.received,
+  ZuniaActivityKind.ibc,
+  ZuniaActivityKind.claim,
+  ZuniaActivityKind.contract,
+  ZuniaActivityKind.swap,
+};
 
 /// Best-effort kind from free-form indexer / API copy.
 ZuniaActivityKind zuniaInferActivityKind(String summary) {
@@ -257,7 +262,8 @@ const Set<String> _kindGlyph = {
 /// [typeName] may be a short name (`MsgUpdateClient`) or a protobuf URL.
 /// `null` means the activity kind's own icon is the one to draw.
 ZuniaMessageGlyph? zuniaMessageActivityGlyph(String? typeName) {
-  final name = (typeName ?? '').split('.').last.replaceFirst(RegExp(r'^/+'), '');
+  final name =
+      (typeName ?? '').split('.').last.replaceFirst(RegExp(r'^/+'), '');
   if (name.isEmpty || _kindGlyph.contains(name)) return null;
   if (RegExp(r'Swap|JoinPool|ExitPool|JoinSwap|ExitSwap').hasMatch(name)) {
     return null;
